@@ -68,3 +68,7 @@ class GitTree(GitObject):
 
     def init(self):
         self.items = list()
+        
+# Can reuse the commit format, since tags are just commits with a different type and a few extra fields.
+class GitTag(GitCommit):
+    fmt = b'tag'

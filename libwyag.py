@@ -1,7 +1,16 @@
 import argparse
 import sys
+from projectFiles.commands.add import cmd_add
+from projectFiles.commands.check_ignore import cmd_check_ignore
+from projectFiles.commands.checkout import cmd_checkout
+from projectFiles.commands.commit import cmd_commit
+from projectFiles.commands.ls_files import cmd_ls_files
+from projectFiles.commands.rev_parse import cmd_rev_parse
+from projectFiles.commands.rm import cmd_rm
+from projectFiles.commands.status import cmd_status
+from projectFiles.commands.tag import cmd_tag
 from projectFiles.objects.objectDeclaration import GitCommit, GitObject
-from projectFiles.objects.objectManipulation import cmd_cat_file, object_write
+from projectFiles.objects.objectManipulation import cmd_cat_file, cmd_hash_object, object_write
 # These only work on Unix-like systems, so we catch the exception if we're on Windows
 try:
     import grp, pwd
@@ -13,6 +22,7 @@ from projectFiles.commands.log import cmd_log
 from projectFiles.repository import GitRepository, repo_default_config, repo_create
 from projectFiles.utilityFunctions import repo_path, repo_file, repo_dir, repo_find
 from projectFiles.commands.init import cmd_init
+from projectFiles.commands.show_refs import cmd_show_ref
 from projectFiles.commands.ls_tree import cmd_ls_tree
 
 
@@ -126,3 +136,77 @@ argsp.add_argument("commit",
 
 argsp.add_argument("path",
                    help="The EMPTY directory to checkout on.")
+
+# show-ref Command
+argsp = argsubparsers.add_parser("show-ref", help="List references.")
+
+
+# tag Command
+
+"""
+    wyag tag - list all tags
+    wyag tag NAME [OBJECT] - create a new tag named NAME that points to OBJECT (defaults to HEAD)
+    wyag tag -a NAME [OBJECT] - create a new tag object named NAME that points to OBJECT (defaults to HEAD)
+"""
+argsp = argsubparsers.add_parser(
+    "tag",
+    help="List and create tags")
+
+argsp.add_argument("-a",
+                   action="store_true",
+                   dest="create_tag_object",
+                   help="Whether to create a tag object")
+
+argsp.add_argument("name",
+                   nargs="?",
+                   help="The new tag's name")
+
+argsp.add_argument("object",
+                   default="HEAD",
+                   nargs="?",
+                   help="The object the new tag will point to")
+
+
+# rev-parse Command
+
+argsp = argsubparsers.add_parser(
+    "rev-parse",
+    help="Parse revision (or other objects) identifiers")
+
+argsp.add_argument("--wyag-type",
+                   metavar="type",
+                   dest="type",
+                   choices=["blob", "commit", "tag", "tree"],
+                   default=None,
+                   help="Specify the expected type")
+
+argsp.add_argument("name",
+                   help="The name to parse")
+
+
+# ls-files Command
+argsp = argsubparsers.add_parser("ls-files", help = "List all the stage files")
+argsp.add_argument("--verbose", action="store_true", help="Show everything.")
+
+# check-ignore Command
+argsp = argsubparsers.add_parser("check-ignore", help = "Check path(s) against ignore rules.")
+argsp.add_argument("path", nargs="+", help="Paths to check")
+
+# status Command
+argsp = argsubparsers.add_parser("status", help = "Show the working tree status.")
+
+# rm Command
+argsp = argsubparsers.add_parser("rm", help="Remove files from the working tree and the index.")
+argsp.add_argument("path", nargs="+", help="Files to remove")
+
+# add Command
+argsp = argsubparsers.add_parser("add", help = "Add files contents to the index.")
+argsp.add_argument("path", nargs="+", help="Files to add")
+
+# finally the commit Command
+argsp = argsubparsers.add_parser("commit", help="Record changes to the repository.")
+
+argsp.add_argument("-m",
+                   metavar="message",
+                   dest="message",
+                   help="Message to associate with this commit.")
