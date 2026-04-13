@@ -49,6 +49,8 @@ def cmd_status_branch(repo):
 def tree_to_dict(repo, ref, prefix=""):
     ret = dict()
     tree_sha = object_find(repo, ref, fmt=b"tree")
+    if tree_sha is None:
+        return ret
     tree = object_read(repo, tree_sha)
 
     for leaf in tree.items:

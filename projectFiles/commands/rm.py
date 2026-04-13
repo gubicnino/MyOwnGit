@@ -8,7 +8,7 @@ def cmd_rm(args):
     repo = repo_find()
     rm(repo, args.path)
     
-def rm(repo, paths, delete=True, skip_missing=False):
+def rm(repo, paths, delete=True, skip_missing=True):
     # Find and read the index
     index = index_read(repo)
 
@@ -17,11 +17,14 @@ def rm(repo, paths, delete=True, skip_missing=False):
     # Make paths absolute
     abspaths = set()
     for path in paths:
-        abspath = os.path.abspath(path)
-        if abspath.startswith(worktree):
-            abspaths.add(abspath)
-        else:
-            raise Exception(f"Cannot remove paths outside of worktree: {paths}")
+        for (root,dirs,files) in os.walk(path, topdown=True):
+            if ".git" in dirs:
+                dirs.remove(".git")
+            for file in files:
+                abspath = os.path.abspath(os.path.join(root,file))
+                if not (abspath.startswith(worktree) and os.path.isfile(abspath)):
+                    raise Exception(f"Not a file, or outside the worktree: {paths}")
+                abspaths.add(abspath)
 
     # The list of entries to *keep*, which we will write back to the
     # index.

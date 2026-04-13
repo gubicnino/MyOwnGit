@@ -8,7 +8,6 @@ And of course, finally write the modified index back."""
 
 
 import os
-
 from projectFiles.commands.rm import rm
 from projectFiles.objects.objectManipulation import object_hash
 from projectFiles.staging_area.index_file import GitIndexEntry, index_read, index_write, index_write
@@ -18,6 +17,19 @@ def cmd_add(args):
     repo = repo_find()
     add(repo, args.path)
 
+def find_clean_paths(paths, worktree):
+    clean_paths = set()
+    for path in paths:
+        for (root,dirs,files) in os.walk(path, topdown=True):
+            if ".git" in dirs:
+                dirs.remove(".git")
+            for file in files:                
+                abspath = os.path.abspath(os.path.join(root,file))
+                if not (abspath.startswith(worktree) and os.path.isfile(abspath)):
+                    raise Exception(f"Not a file, or outside the worktree: {paths}")
+                relpath = os.path.relpath(abspath, worktree)
+                clean_paths.add((abspath,  relpath))
+    return clean_paths
 
 def add(repo, paths, delete=True, skip_missing=False):
 
@@ -28,13 +40,7 @@ def add(repo, paths, delete=True, skip_missing=False):
 
     # Convert the paths to pairs: (absolute, relative_to_worktree).
     # Also delete them from the index if they're present.
-    clean_paths = set()
-    for path in paths:
-        abspath = os.path.abspath(path)
-        if not (abspath.startswith(worktree) and os.path.isfile(abspath)):
-            raise Exception(f"Not a file, or outside the worktree: {paths}")
-        relpath = os.path.relpath(abspath, repo.worktree)
-        clean_paths.add((abspath,  relpath))
+    clean_paths = find_clean_paths(paths, worktree)
 
     # Find and read the index.  It was modified by rm.  (This isn't
     # optimal, good enough for wyag!)
@@ -59,6 +65,7 @@ def add(repo, paths, delete=True, skip_missing=False):
                                   fsize=stat.st_size, sha=sha, flag_assume_valid=False,
                                   flag_stage=False, name=relpath)
             index.entries.append(entry)
+            print(f"added: {relpath}")
 
     # Write the index back
     index_write(repo, index)

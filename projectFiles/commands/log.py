@@ -4,10 +4,12 @@ from projectFiles.utilityFunctions import repo_find
 
 def cmd_log(args):
     repo = repo_find()
+    start = object_find(repo, args.commit)
 
     print("digraph wyaglog{")
     print("  node[shape=rect]")
-    log_graphviz(repo, object_find(repo, args.commit), set())
+    if start:
+        log_graphviz(repo, start, set())
     print("}")
 
 def log_graphviz(repo, sha, seen):

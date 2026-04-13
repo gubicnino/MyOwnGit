@@ -98,6 +98,10 @@ def object_find(repo, name, fmt=None, follow=True):
 
     sha = sha[0]
 
+    # Unborn HEAD (branch exists but points to no commit yet).
+    if sha is None:
+        return None
+
     if not fmt:
         return sha
 
